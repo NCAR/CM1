@@ -31,7 +31,7 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Build CM1
         run: |
@@ -52,14 +52,14 @@ jobs:
 
       - name: Upload new reference stats
         if: inputs.write_reference
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: regression-reference
           path: tests/regression/reference/*.csv
 
       - name: Upload run output
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: regression-runs
           path: |
