@@ -578,7 +578,8 @@
                       -(th0(i,j,k-1)+tha(i,j,k-1))*(1.0+repsm1*divx(i,j,k-1)-dum7(i,j,k-1)) )*rdz*mf(i,j,k)
               if( dtdz .ge. dum8(i,j,1) )then
                 dum8(i,j,1) = dtdz
-                hpbl(i,j) = zf(i,j,k)
+                ! zf is height above z=0; hpbl is height above ground
+                hpbl(i,j) = zf(i,j,k)-zs(i,j)
               endif
             enddo
             enddo
@@ -592,20 +593,19 @@
           IF( ipbl.eq.2 )THEN
             ! (note: for ipbl=1,3,4,5 pbl depth is calculated within the PBL subroutine)
             call gethpbl2(psfc,qsfc,thflux,qvflux,ust,tsk,zh,th0,tha,divx,ugr,vgr,dum8(ib,jb,1),dum8(ib,jb,2),dum8(ib,jb,3),dum8(ib,jb,4),hpbl,thten)
+            IF( terrain_flag )THEN
+              ! gethpbl2 uses zh (height above z=0); convert to height above ground
+              !$omp parallel do default(shared)   &
+              !$omp private(i,j)
+              do j=1,nj
+              do i=1,ni
+                hpbl(i,j) = hpbl(i,j)-zs(i,j)
+              enddo
+              enddo
+            ENDIF
           ENDIF
 
         ENDIF
-
-
-        IF( terrain_flag )THEN
-          !$omp parallel do default(shared)   &
-          !$omp private(i,j)
-          do j=1,nj
-          do i=1,ni
-            hpbl(i,j) = hpbl(i,j)-zs(i,j)
-          enddo
-          enddo
-         ENDIF
 
         IF( use_avg_sfc .and. ( sfcmodel.eq.1 .or. sfcmodel.eq.5 ) )THEN
             call getavgsfc(u1,v1,s1,t1,psfc,divx(ib,jb,1),avgsfcu,avgsfcv,avgsfcs,avgsfcsu,avgsfcsv,avgsfct,avgsfcq,avgsfcp,ugr,vgr)
